@@ -2,7 +2,8 @@
 <html lang="en">
 <head>
   <meta charset="UTF-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover">
+
   <title>SIX18</title>
 
   <style>
@@ -16,18 +17,17 @@
       background: #000;
     }
 
-    .video {
+    video {
       position: fixed;
-      inset: 0;
-      width: 100%;
-      height: 100%;
+      top: 0;
+      left: 0;
+      width: 100vw;
+      height: 100vh;
+      width: 100dvw;
+      height: 100dvh;
       object-fit: cover;
       display: block;
-      opacity: 0;
-    }
-
-    #video1 {
-      opacity: 1;
+      background: #000;
     }
   </style>
 </head>
@@ -35,92 +35,37 @@
 <body>
 
   <video
-    id="video1"
-    class="video"
+    id="video"
+    autoplay
     muted
+    loop
     playsinline
-    preload="auto"
-  >
-    <source src="video.mp4" type="video/mp4">
-  </video>
-
-  <video
-    id="video2"
-    class="video"
-    muted
-    playsinline
+    webkit-playsinline
     preload="auto"
   >
     <source src="video.mp4" type="video/mp4">
   </video>
 
   <script>
-    const video1 = document.getElementById("video1");
-    const video2 = document.getElementById("video2");
+    const video = document.getElementById("video");
 
-    let activeVideo = video1;
-    let standbyVideo = video2;
-    let switching = false;
+    video.muted = true;
+    video.defaultMuted = true;
+    video.setAttribute("muted", "");
 
-    video1.muted = true;
-    video2.muted = true;
-
-    async function startVideo() {
-      try {
-        await video1.play();
-      } catch (error) {
-        console.log("Autoplay waiting for browser permission.");
-      }
+    function startVideo() {
+      video.play().catch(() => {});
     }
 
     startVideo();
 
-    function switchVideos() {
-      if (switching || !activeVideo.duration) return;
-
-      switching = true;
-
-      standbyVideo.currentTime = 0;
-
-      const playPromise = standbyVideo.play();
-
-      if (playPromise !== undefined) {
-        playPromise.catch(() => {});
-      }
-
-      requestAnimationFrame(() => {
-        activeVideo.style.opacity = "0";
-        standbyVideo.style.opacity = "1";
-
-        activeVideo.pause();
-        activeVideo.currentTime = 0;
-
-        const oldActive = activeVideo;
-        activeVideo = standbyVideo;
-        standbyVideo = oldActive;
-
-        switching = false;
-      });
-    }
-
-    function monitorLoop() {
-      if (
-        activeVideo.duration &&
-        activeVideo.currentTime >= activeVideo.duration - 0.12
-      ) {
-        switchVideos();
-      }
-
-      requestAnimationFrame(monitorLoop);
-    }
-
-    monitorLoop();
-
     document.addEventListener("visibilitychange", () => {
       if (!document.hidden) {
-        activeVideo.play().catch(() => {});
+        startVideo();
       }
     });
+
+    window.addEventListener("pageshow", startVideo);
   </script>
 
 </body>
